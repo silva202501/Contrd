@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DiaControl Ultimate 2026</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .page { display: none; }
+        .page.active { display: block; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .active-tab { border-bottom: 4px solid #ef4444; color: #ef4444; }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans text-gray-900 min-h-screen pb-10">
+
+    <header class="bg-white shadow-sm border-b sticky top-0 z-50">
+        <div class="container mx-auto p-4">
+            <div class="flex justify-between items-center mb-4">
+                <div class="flex items-center gap-2">
+                    <div class="bg-red-600 text-white p-2 rounded-xl shadow-lg"><i class="fas fa-microchip"></i></div>
+                    <h1 class="text-xl font-black tracking-tighter uppercase">DiaControl<span class="text-red-600">ULTIMATE</span></h1>
+                </div>
+                <button onclick="baixarRelatorioPDF()" class="text-red-600 hover:bg-red-50 p-2 rounded-full transition">
+                    <i class="fas fa-file-export text-xl"></i>
+                </button>
+            </div>
+            
+            <div class="flex gap-2 overflow-x-auto pb-2" id="profile-bar">
+                </div>
+        </div>
+    </header>
+
+    <main class="container mx-auto p-4 max-w-lg">
+
+        <div id="home" class="page active space-y-4">
+            <div class="bg-gradient-to-br from-slate-800 to-slate-900 p-6 rounded-[2rem] text-white shadow-xl relative overflow-hidden">
+                <div class="relative z-10">
+                    <p class="text-xs opacity-60 uppercase font-bold tracking-widest">Média Glicêmica</p>
+                    <h2 class="text-5xl font-black" id="avg-glicose">--</h2>
+                    <p class="text-xs mt-2" id="status-glicose">Aguardando dados...</p>
+                </div>
+                <i class="fas fa-chart-line absolute -right-4 -bottom-4 text-8xl opacity-10"></i>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+                <button onclick="openPage('pg-glicose')" class="bg-white p-6 rounded-3xl shadow-sm border border-gray-100 flex flex-col items-center hover:bg-red-50 transition group">
+                    <i class="fas fa-tint text-red-500 text-3xl mb-3 group-hover:scale-110 transition"></i>
+                    <span class="font-bold text-xs uppercase italic">Glicose</span>
+                </button>
+                <button onclick="openPage('pg-insulina')" class="bg-white p-6 rounded-3xl shadow-sm border border-gray-100 flex flex-col items-center hover:bg-blue-50 transition group">
+                    <i class="fas fa-syringe text-blue-500 text-3xl mb-3 group-hover:scale-110 transition"></i>
+                    <span class="font-bold text-xs uppercase italic">Insulina</span>
+                </button>
+                <button onclick="openPage('pg-med-orais')" class="bg-white p-6 rounded-3xl shadow-sm border border-gray-100 flex flex-col items-center hover:bg-purple-50 transition group">
+                    <i class="fas fa-pills text-purple-500 text-3xl mb-3 group-hover:scale-110 transition"></i>
+                    <span class="font-bold text-xs uppercase italic">Med. Orais</span>
+                </button>
+                <button onclick="openPage('pg-med-inj')" class="bg-white p-6 rounded-3xl shadow-sm border border-gray-100 flex flex-col items-center hover:bg-emerald-50 transition group">
+                    <i class="fas fa-vial text-emerald-500 text-3xl mb-3 group-hover:scale-110 transition"></i>
+                    <span class="font-bold text-xs uppercase italic">Injetáveis</span>
+                </button>
+                <button onclick="openPage('pg-graficos')" class="bg-white p-6 rounded-3xl shadow-sm border border-gray-100 flex flex-col items-center col-span-2 bg-slate-100">
+                    <i class="fas fa-chart-pie text-slate-700 text-3xl mb-1"></i>
+                    <span class="font-black text-xs uppercase">Análise de Desempenho</span>
+                </button>
+            </div>
+        </div>
+
+        <div id="pg-form" class="page space-y-4">
+            <button onclick="openPage('home')" class="font-bold text-gray-500 flex items-center gap-2"><i class="fas fa-arrow-left"></i> VOLTAR</button>
+            
+            <div class="bg-white p-6 rounded-[2rem] shadow-lg border-t-8" id="form-border">
+                <h3 id="form-title" class="text-xl font-black mb-4 italic">REGISTRAR</h3>
+                <div id="inputs-area" class="space-y-3"></div>
+                <div class="grid grid-cols-2 gap-2 mt-4">
+                    <input type="date" id="inp-data" class="bg-gray-50 p-3 rounded-xl text-xs">
+                    <input type="time" id="inp-hora" class="bg-gray-50 p-3 rounded-xl text-xs">
+                </div>
+                <button onclick="salvarDado()" id="btn-salvar" class="w-full mt-4 py-4 rounded-2xl text-white font-black uppercase">Salvar Dados</button>
+            </div>
+
+            <div id="lista-dados" class="space-y-2 pb-10"></div>
+        </div>
+
+        <div id="pg-graficos" class="page space-y-6">
+            <button onclick="openPage('home')" class="font-bold text-gray-500"><i class="fas fa-arrow-left"></i> VOLTAR</button>
+            
+            <div class="bg-white p-6 rounded-3xl shadow-sm">
+                <h3 class="font-bold text-sm text-red-600 mb-4 uppercase">Desempenho Diário (Hoje)</h3>
+                <canvas id="chartDiario"></canvas>
+            </div>
+
+            <div class="bg-white p-6 rounded-3xl shadow-sm">
+                <h3 class="font-bold text-sm text-blue-600 mb-4 uppercase">Tendência Semanal (7 dias)</h3>
+                <canvas id="chartSemanal"></canvas>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        // ESTADO GLOBAL
+        let appDB = JSON.parse(localStorage.getItem('diaControlUlt_2026')) || {
+            perfis: Array.from({length: 5}, (_, i) => ({ id: i, nome: `Paciente ${i+1}`, glicose: [], insulina: [], medOrais: [], medInj: [] })),
+            ativo: 0
+        };
+
+        let currentSection = '';
+        const sections = {
+            'pg-glicose': { title: 'Glicose mg/dL', key: 'glicose', color: 'red', fields: [{id: 'val', label: 'Valor'}] },
+            'pg-insulina': { title: 'Insulina Unid.', key: 'insulina', color: 'blue', fields: [{id: 'val', label: 'Unidades'}, {id: 'tipo', label: 'Tipo'}] },
+            'pg-med-orais': { title: 'Med. Orais', key: 'medOrais', color: 'purple', fields: [{id: 'val', label: 'Nome'}, {id: 'dose', label: 'Dose'}] },
+            'pg-med-inj': { title: 'Injetáveis/Outros', key: 'medInj', color: 'emerald', fields: [{id: 'val', label: 'Nome'}, {id: 'dose', label: 'Dose'}] }
+        };
+
+        // NAVEGAÇÃO
+        function openPage(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            
+            if (sections[pageId]) {
+                currentSection = pageId;
+                const s = sections[pageId];
+                document.getElementById('form-title').innerText = s.title;
+                document.getElementById('form-border').className = `bg-white p-6 rounded-[2rem] shadow-lg border-t-8 border-${s.color}-500`;
+                document.getElementById('btn-salvar').className = `w-full mt-4 py-4 rounded-2xl text-white font-black uppercase bg-${s.color}-500 shadow-lg`;
+                
+                document.getElementById('inputs-area').innerHTML = s.fields.map(f => `
+                    <input type="text" id="field-${f.id}" placeholder="${f.label}" class="w-full p-4 bg-gray-50 rounded-2xl outline-none focus:ring-2 ring-${s.color}-500 font-bold">
+                `).join('');
+                
+                document.getElementById('inp-data').value = new Date().toISOString().split('T')[0];
+                document.getElementById('inp-hora').value = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+                
+                renderLista();
+                document.getElementById('pg-form').classList.add('active');
+            } else {
+                document.getElementById(pageId).classList.add('active');
+                if(pageId === 'pg-graficos') renderGraficos();
+                if(pageId === 'home') calcMedia();
+            }
+        }
+
+        // PERFIS
+        function renderPerfis() {
+            const bar = document.getElementById('profile-bar');
+            bar.innerHTML = appDB.perfis.map(p => `
+                <div onclick="setPerfil(${p.id})" class="min-w-[100px] p-3 rounded-2xl cursor-pointer transition flex flex-col items-center ${appDB.ativo == p.id ? 'bg-red-600 text-white shadow-lg' : 'bg-gray-100 text-gray-400'}">
+                    <span class="text-[10px] font-bold uppercase">ID 0${p.id+1}</span>
+                    <span class="text-xs font-black truncate w-full text-center">${p.nome}</span>
+                    <button onclick="editPerfil(${p.id}, event)" class="mt-1 opacity-50 hover:opacity-100"><i class="fas fa-pen text-[9px]"></i></button>
+                </div>
+            `).join('');
+        }
+
+        function setPerfil(id) { appDB.ativo = id; save(); renderPerfis(); openPage('home'); }
+
+        function editPerfil(id, e) {
+            e.stopPropagation();
+            const novoNome = prompt("Nome do Perfil (Deixe vazio para deletar dados):", appDB.perfis[id].nome);
+            if(novoNome !== null) {
+                if(novoNome === "") {
+                    appDB.perfis[id] = { id: id, nome: `Vazio ${id+1}`, glicose: [], insulina: [], medOrais: [], medInj: [] };
+                } else {
+                    appDB.perfis[id].nome = novoNome;
+                }
+                save(); renderPerfis();
+            }
+        }
+
+        // CRUD DADOS
+        function salvarDado() {
+            const s = sections[currentSection];
+            const p = appDB.perfis[appDB.ativo];
+            let entry = { id: Date.now() };
+            s.fields.forEach(f => entry[f.id] = document.getElementById(`field-${f.id}`).value);
+            entry.data = document.getElementById('inp-data').value;
+            entry.hora = document.getElementById('inp-hora').value;
+
+            if(!entry.val) return;
+            p[s.key].unshift(entry);
+            save(); renderLista();
+            document.querySelectorAll('#inputs-area input').forEach(i => i.value = '');
+        }
+
+        function renderLista() {
+            const s = sections[currentSection];
+            const lista = document.getElementById('lista-dados');
+            lista.innerHTML = appDB.perfis[appDB.ativo][s.key].map(i => `
+                <div class="bg-white p-4 rounded-2xl shadow-sm border-l-4 border-${s.color}-500 flex justify-between items-center">
+                    <div>
+                        <p class="text-[9px] font-bold text-gray-400">${i.data.split('-').reverse().join('/')} | ${i.hora}</p>
+                        <p class="font-black text-gray-700">${i.val} <span class="text-xs font-normal opacity-50">${i.tipo || i.dose || ''}</span></p>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="substituirDado('${s.key}', ${i.id})" class="text-blue-400"><i class="fas fa-edit"></i></button>
+                        <button onclick="deletarDado('${s.key}', ${i.id})" class="text-red-300"><i class="fas fa-trash"></i></button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function deletarDado(key, id) {
+            appDB.perfis[appDB.ativo][key] = appDB.perfis[appDB.ativo][key].filter(i => i.id !== id);
+            save(); renderLista();
+        }
+
+        function substituirDado(key, id) {
+            const item = appDB.perfis[appDB.ativo][key].find(i => i.id === id);
+            const s = sections[currentSection];
+            s.fields.forEach(f => document.getElementById(`field-${f.id}`).value = item[f.id]);
+            document.getElementById('inp-data').value = item.data;
+            document.getElementById('inp-hora').value = item.hora;
+            deletarDado(key, id);
+            window.scrollTo(0,0);
+        }
+
+        // ESTATÍSTICAS E GRÁFICOS
+        function calcMedia() {
+            const logs = appDB.perfis[appDB.ativo].glicose;
+            if(logs.length === 0) return;
+            const soma = logs.reduce((a, b) => a + Number(b.val), 0);
+            const media = Math.round(soma / logs.length);
+            document.getElementById('avg-glicose').innerText = media;
+            document.getElementById('status-glicose').innerText = media > 150 ? "Média Elevada" : "Média Saudável";
+        }
+
+        let chartD, chartS;
+        function renderGraficos() {
+            const logs = appDB.perfis[appDB.ativo].glicose;
+            const hoje = new Date().toISOString().split('T')[0];
+            
+            const dadosHoje = logs.filter(l => l.data === hoje).reverse();
+            const dadosSemana = logs.slice(0, 20).reverse();
+
+            if(chartD) chartD.destroy();
+            if(chartS) chartS.destroy();
+
+            chartD = new Chart(document.getElementById('chartDiario'), {
+                type: 'line',
+                data: { labels: dadosHoje.map(d => d.hora), datasets: [{ label: 'mg/dL', data: dadosHoje.map(d => d.val), borderColor: '#ef4444', tension: 0.4 }] }
+            });
+
+            chartS = new Chart(document.getElementById('chartSemanal'), {
+                type: 'bar',
+                data: { labels: dadosSemana.map(d => d.data.slice(8)), datasets: [{ label: 'Tendência', data: dadosSemana.map(d => d.val), backgroundColor: '#3b82f6' }] }
+            });
+        }
+
+        // PDF
+        function baixarRelatorioPDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            const p = appDB.perfis[appDB.ativo];
+            
+            doc.setFontSize(18);
+            doc.text(`Relatorio: ${p.nome}`, 14, 20);
+            
+            const headers = [['Data', 'Hora', 'Registro', 'Detalhe']];
+            const dataG = p.glicose.map(i => [i.data, i.hora, i.val + ' mg/dL', 'Glicose']);
+            const dataI = p.insulina.map(i => [i.data, i.hora, i.val + ' U', i.tipo]);
+            
+            doc.autoTable({ startY: 30, head: headers, body: [...dataG, ...dataI] });
+            doc.save(`Relatorio_${p.nome}.pdf`);
+        }
+
+        function save() { localStorage.setItem('diaControlUlt_2026', JSON.stringify(appDB)); }
+        
+        renderPerfis();
+        calcMedia();
+    </script>
+</body>
+</html>
